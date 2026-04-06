@@ -299,9 +299,9 @@ function CourseRow({ course, onEdit, onDuplicate }) {
   const productos = course.productos ? course.productos.split(",").map(p=>p.trim()).filter(Boolean) : []
 
   return (
-    <div style={{ borderRadius:12, border:`1px solid ${isThisWeek?ORANGE+"55":expanded?"#e0e0e0":"#efefef"}`, background:"#fff", overflow:"hidden" }}>
+    <div style={{ borderRadius:12, border:`1px solid ${isThisWeek?ORANGE+"55":expanded?"#e0e0e0":(EVENTO_COLORS[course.evento]?.border||"#efefef")}`, background:expanded?"#fff":(EVENTO_COLORS[course.evento]?.bg||"#fff"), overflow:"hidden" }}>
       <div onClick={()=>setExpanded(e=>!e)} style={{ display:"flex", cursor:"pointer" }}>
-        <div style={{ minWidth:68, background:isThisWeek?"#fff8f5":"#fafafa", borderRight:`1px solid ${isThisWeek?ORANGE+"22":"#f0f0f0"}`, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"14px 8px", flexShrink:0 }}>
+        <div style={{ minWidth:68,           background:isThisWeek?"#fff8f5":(EVENTO_COLORS[course.evento]?.bg||"#fafafa"), borderRight:`1px solid ${isThisWeek?ORANGE+"22":"#f0f0f0"}`, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"14px 8px", flexShrink:0 }}>
           <div style={{ fontSize:24, fontWeight:700, color:isThisWeek?ORANGE:"#1a1a1a", lineHeight:1 }}>{parseInt(course.fecha.split("-")[2])}</div>
           <div style={{ fontSize:10, color:"#bbb", textTransform:"uppercase", letterSpacing:0.5, marginTop:2 }}>{MONTHS_SHORT[parseInt(course.fecha.split("-")[1])]}</div>
           {course.fecha_hasta && course.fecha_hasta!==course.fecha && (
@@ -310,7 +310,12 @@ function CourseRow({ course, onEdit, onDuplicate }) {
         </div>
         <div style={{ flex:1, padding:"13px 16px", display:"flex", alignItems:"center", gap:12, minWidth:0 }}>
           <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ fontSize:14, fontWeight:500, color:"#1a1a1a", marginBottom:3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{course.nombre}</div>
+            <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:3, minWidth:0 }}>
+              <div style={{ fontSize:14, fontWeight:500, color:"#1a1a1a", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{course.nombre}</div>
+              {course.lugar==="DMT" && (
+                <span style={{ fontSize:10, fontWeight:600, padding:"2px 7px", borderRadius:999, background:"#1a1a1a", color:"#fff", whiteSpace:"nowrap", flexShrink:0 }}>DMT</span>
+              )}
+            </div>
             <div style={{ fontSize:12, color:"#999", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{[course.dictante,course.lugar].filter(Boolean).join(" · ")}</div>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
