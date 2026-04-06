@@ -447,8 +447,9 @@ export default function App() {
   const [dashOpen, setDashOpen] = useState(true)
   const [showUsers, setShowUsers] = useState(false)
 
-  const fetchUsers = async () => {
-    const { data } = await supabase.from('usuarios').select('*').order('created_at')
+const fetchUsers = async () => {
+    const { data, error } = await supabase.from('usuarios').select('*').order('created_at')
+    console.log('usuarios:', data, 'error:', error)
     if (data) setUsers(data)
   }
 
