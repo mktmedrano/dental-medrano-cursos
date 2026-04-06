@@ -73,15 +73,15 @@ function LoginScreen({ users, onLogin }) {
   const grupos = [
     {
       label: "Vendedores Mayoristas",
-      roles: ["vendedor_mayorista"],
+      roles: ["Vendedor mayorista"],
     },
     {
       label: "Vendedores Minoristas",
-      roles: ["vendedor_minorista"],
+      roles: ["Vendedor minorista"],
     },
     {
       label: "Oficina",
-      roles: ["admin", "marketing"],
+      roles: ["Admin", "Marketing"],
     },
   ]
 
