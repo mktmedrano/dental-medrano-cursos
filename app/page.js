@@ -69,25 +69,18 @@ function Avatar({ user, size=28 }) {
 // ── LOGIN ──────────────────────────────────────────────
 function LoginScreen({ users, onLogin }) {
   const [sel, setSel] = useState(null)
+  const [open, setOpen] = useState({})
+
+  const toggleGrupo = (label) => setOpen(o => ({ ...o, [label]: !o[label] }))
 
   const grupos = [
-    {
-      label: "Vendedores Mayoristas",
-      roles: ["Vendedor mayorista"],
-    },
-    {
-      label: "Vendedores Minoristas",
-      roles: ["Vendedor minorista"],
-    },
-    {
-      label: "Oficina",
-      roles: ["Admin", "Marketing"],
-    },
+    { label: "Vendedores Mayoristas", roles: ["Vendedor mayorista"] },
+    { label: "Vendedores Minoristas", roles: ["Vendedor minorista"] },
+    { label: "Oficina",               roles: ["Admin", "Marketing"] },
   ]
 
   const bgs    = ["#fff3ee","#eef3ff","#eef8f0","#f5f0ff","#fdf0f5","#f0f7ff"]
   const colors = [ORANGE,"#3d68d8","#2a7d3f","#6b3fb5","#b5336a","#1a6fbf"]
-
   const getColor = (id) => {
     const i = (id?.charCodeAt(0) || 0) % bgs.length
     return { bg: bgs[i], color: colors[i] }
@@ -103,39 +96,54 @@ function LoginScreen({ users, onLogin }) {
         <div style={{ fontSize:13, color:"#aaa", marginTop:4 }}>Seleccioná tu usuario para continuar</div>
       </div>
 
-      <div style={{ width:"100%", maxWidth:360, display:"flex", flexDirection:"column", gap:20 }}>
+      <div style={{ width:"100%", maxWidth:360, display:"flex", flexDirection:"column", gap:10 }}>
         {grupos.map(grupo => {
           const miembros = users.filter(u => grupo.roles.includes(u.rol))
           if (miembros.length === 0) return null
+          const isOpen = open[grupo.label]
+          const seleccionadoEnGrupo = miembros.find(u => u.id === sel)
+
           return (
-            <div key={grupo.label}>
-              <div style={{ fontSize:11, fontWeight:500, color:"#aaa", textTransform:"uppercase", letterSpacing:0.8, marginBottom:8, paddingLeft:4 }}>
-                {grupo.label}
-              </div>
-              <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
-                {miembros.map(u => {
-                  const c = getColor(u.id)
-                  const initials = u.nombre?.slice(0,2).toUpperCase() || "??"
-                  return (
-                    <button key={u.id} onClick={() => setSel(u.id)} style={{ display:"flex", alignItems:"center", gap:14, padding:"12px 16px", borderRadius:12, border:`1.5px solid ${sel===u.id ? ORANGE : "#efefef"}`, background:sel===u.id ? "#fff8f5" : "#fff", cursor:"pointer", textAlign:"left" }}>
-                      <div style={{ width:36, height:36, borderRadius:"50%", background:c.bg, border:`1px solid ${c.color}33`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:500, color:c.color, flexShrink:0 }}>
-                        {initials}
-                      </div>
-                      <div style={{ flex:1 }}>
-                        <div style={{ fontSize:14, fontWeight:500, color:"#1a1a1a" }}>{u.nombre}</div>
-                        <div style={{ fontSize:11, color:"#aaa", textTransform:"capitalize" }}>{u.rol?.replace(/_/g, " ")}</div>
-                      </div>
-                      {sel===u.id && <span style={{ color:ORANGE, fontSize:16 }}>✓</span>}
-                    </button>
-                  )
-                })}
-              </div>
+            <div key={grupo.label} style={{ borderRadius:12, border:"1px solid #efefef", background:"#fff", overflow:"hidden" }}>
+              {/* Header del grupo */}
+              <button onClick={() => toggleGrupo(grupo.label)} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"13px 16px", background:"none", border:"none", cursor:"pointer", fontFamily:"inherit" }}>
+                <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                  <span style={{ fontSize:13, fontWeight:500, color:"#1a1a1a" }}>{grupo.label}</span>
+                  <span style={{ fontSize:11, color:"#aaa" }}>{miembros.length}</span>
+                  {seleccionadoEnGrupo && !isOpen && (
+                    <span style={{ fontSize:11, color:ORANGE, fontWeight:500 }}>· {seleccionadoEnGrupo.nombre}</span>
+                  )}
+                </div>
+                <span style={{ fontSize:12, color:"#bbb", transition:"transform 0.2s", display:"inline-block", transform:isOpen?"rotate(180deg)":"rotate(0deg)" }}>▼</span>
+              </button>
+
+              {/* Miembros */}
+              {isOpen && (
+                <div style={{ borderTop:"1px solid #f5f5f5" }}>
+                  {miembros.map((u, i) => {
+                    const c = getColor(u.id)
+                    const initials = u.nombre?.slice(0,2).toUpperCase() || "??"
+                    return (
+                      <button key={u.id} onClick={() => setSel(u.id)} style={{ width:"100%", display:"flex", alignItems:"center", gap:12, padding:"11px 16px", background:sel===u.id?"#fff8f5":"#fff", border:"none", borderTop: i>0?"1px solid #f9f9f9":"none", cursor:"pointer", textAlign:"left", fontFamily:"inherit" }}>
+                        <div style={{ width:34, height:34, borderRadius:"50%", background:c.bg, border:`1px solid ${c.color}33`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontWeight:500, color:c.color, flexShrink:0 }}>
+                          {initials}
+                        </div>
+                        <div style={{ flex:1 }}>
+                          <div style={{ fontSize:13, fontWeight:500, color:"#1a1a1a" }}>{u.nombre}</div>
+                          <div style={{ fontSize:11, color:"#aaa" }}>{u.rol}</div>
+                        </div>
+                        {sel===u.id && <span style={{ color:ORANGE, fontSize:15 }}>✓</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )
         })}
       </div>
 
-      <button onClick={() => sel && onLogin(users.find(u=>u.id===sel))} disabled={!sel} style={{ marginTop:28, width:"100%", maxWidth:360, padding:"12px", borderRadius:10, border:"none", background:sel?ORANGE:"#e5e5e5", color:sel?"#fff":"#bbb", fontSize:14, fontWeight:500, cursor:sel?"pointer":"default" }}>
+      <button onClick={() => sel && onLogin(users.find(u=>u.id===sel))} disabled={!sel} style={{ marginTop:24, width:"100%", maxWidth:360, padding:"12px", borderRadius:10, border:"none", background:sel?ORANGE:"#e5e5e5", color:sel?"#fff":"#bbb", fontSize:14, fontWeight:500, cursor:sel?"pointer":"default" }}>
         Entrar
       </button>
     </div>
